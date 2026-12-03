@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 13: Formas Indeterminadas y Regla de L'Hôpital</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root { --primary: #1e3a8a; --secondary: #3b82f6; --accent: #f59e0b; --bg: #f8fafc; --text: #1e293b; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; overflow: hidden; }
+        .deck { width: 100vw; height: 100vh; position: relative; }
+        .slide { display: none; width: 88%; max-width: 1050px; height: 82vh; margin: 4vh auto; background: white; border-radius: 16px; padding: 35px 45px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); flex-direction: column; justify-content: space-between; overflow-y: auto; }
+        .slide.active { display: flex; animation: fadeIn 0.35s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        h1 { color: var(--primary); font-size: 2.1rem; margin-bottom: 0.4rem; }
+        h2 { color: var(--primary); border-bottom: 3px solid var(--secondary); padding-bottom: 6px; margin-top: 0; font-size: 1.55rem; }
+        .badge { background: var(--secondary); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: bold; display: inline-block; margin-bottom: 8px; }
+        .box { background: #eff6ff; border-left: 5px solid var(--secondary); padding: 12px 18px; border-radius: 0 8px 8px 0; margin: 10px 0; }
+        .alert { background: #fef2f2; border-left: 5px solid #ef4444; padding: 12px 18px; border-radius: 0 8px 8px 0; }
+        .btn { background: var(--primary); color: white; border: none; padding: 9px 18px; border-radius: 8px; cursor: pointer; font-size: 0.95rem; transition: 0.2s; }
+        .btn:hover { background: var(--secondary); }
+        .hidden-content { display: none; margin-top: 12px; padding: 14px; background: #f1f5f9; border-radius: 8px; font-size: 0.95rem; }
+        .controls { position: fixed; bottom: 18px; right: 40px; display: flex; gap: 15px; align-items: center; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .slider-bar { display: flex; align-items: center; gap: 12px; background: #f1f5f9; padding: 10px 15px; border-radius: 8px; margin-top: 8px; }
+        canvas { border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; width: 100%; height: 220px; display: block; }
+        a.video-link { display: inline-block; margin: 4px 0; color: var(--secondary); font-weight: bold; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="deck">
+    <!-- Diapositiva 1: Portada -->
+    <div class="slide active">
+        <div>
+            <span class="badge">Cálculo Diferencial • Sesión 13</span>
+            <h1>Formas Indeterminadas y Regla de L’Hôpital</h1>
+            <p style="font-size: 1.15rem; color: #475569;">De la obstrucción algebraica a la comparación visual e instantánea de tasas de cambio.</p>
+        </div>
+        <div class="box">
+            <strong>Docente:</strong> Herbert Bolívar Vásquez<br>
+            <strong>Referencia base:</strong> Cálculo de una variable (James Stewart, Sec. 4.4)<br>
+            <strong>Enfoque didáctico:</strong> Simuladores dinámicos de límites, visualización de pendientes y control de hipótesis.
+        </div>
+        <p style="font-size: 0.9rem; color: #64748b;">Usa las flechas ⬅️ ➡️ o los botones inferiores para navegar.</p>
+    </div>
+
+    <!-- Diapositiva 2: Propósito y Lo Más Importante -->
+    <div class="slide">
+        <div>
+            <span class="badge">Propósito de Aprendizaje</span>
+            <h2>¿Qué es lo más importante que debes comprender hoy?</h2>
+            <div class="box">
+                <strong>Propósito:</strong> Evaluar límites con formas indeterminadas mediante la Regla de L’Hôpital, verificando sus hipótesis y reconociendo cómo transformar productos, diferencias y potencias indeterminadas a cocientes equivalentes.
+            </div>
+            <h3>La Idea Central (El corazón del tema)</h3>
+            <p>Cuando dos funciones \(f(x)\) y \(g(x)\) tienden simultáneamente a \(0\) o a \(\infty\), el límite de su cociente no depende de sus valores en el punto, sino de <strong>cuál de las dos cambia más rápido cerca de ese punto</strong>.</p>
+            <p><em>En palabras simples:</em> L’Hôpital convierte una indeterminación estática en una "carrera de velocidades" (razón de pendientes tangentes).</p>
+        </div>
+    </div>
+
+    <!-- Diapositiva 3: Comprensión Matemática -->
+    <div class="slide">
+        <div>
+            <span class="badge">1. Comprensión Matemática</span>
+            <h2>Conocimientos Previos y Teorema de L’Hôpital</h2>
+            <div class="grid-2">
+                <div>
+                    <h4>Conocimientos Previos</h4>
+                    <ul>
+                        <li>Límites laterales y al infinito.</li>
+                        <li>Reglas de derivación (cadena, logarítmica, exponencial).</li>
+                        <li>Continuidad y diferenciabilidad local.</li>
+                        <li>Manipulación algebraica de fracciones y logaritmos.</li>
+                    </ul>
+                </div>
+                <div class="box">
+                    <h4>Hipótesis del Teorema</h4>
+                    <p>Sean \(f\) y \(g\) <strong>derivables</strong> y \(g'(x) \neq 0\) cerca de \(a\) (excepto quizás en \(a\)). Si \(\lim_{x\to a} \frac{f(x)}{g(x)}\) produce \(\frac{0}{0}\) o \(\frac{\infty}{\infty}\), entonces:</p>
+                    $$\lim_{x \to a} \frac{f(x)}{g(x)} = \lim_{x \to a} \frac{f'(x)}{g'(x)}$$
+                    <p style="font-size:0.88rem;"><em>siempre que el límite de la derecha exista o sea \(\pm\infty\).</em></p>
+                </div>
+            </div>
+            <p><strong>¿Por qué importan las hipótesis?</strong> Porque si el cociente no es \(\frac{0}{0}\) ni \(\frac{\infty}{\infty}\), derivar altera el valor real del límite y produce resultados falsos.</p>
+        </div>
+    </div>
+
+    <!-- Diapositiva 4: Simulador 1 - Carrera hacia el infinito -->
+    <div class="slide">
+        <div>
+            <span class="badge">2. Propuesta de Enseñanza • Simulador Interactivo 1</span>
+            <h2>Introducción: Carrera de Funciones hacia el Infinito (\(\frac{\infty}{\infty}\))</h2>
+            <p>Desliza \(x\) para observar cómo crecen \(f_1(x)=\ln(x)\), \(f_2(x)=x^2\) y \(f_3(x)=e^x\), y cómo se desploma el cociente \(\frac{x^2}{e^x}\):</p>
+            <canvas id="raceCanvas" width="850" height="220"></canvas>
+            <div class="slider-bar">
+                <label><strong>Valor de \(x\):</strong></label>
+                <input type="range" id="raceSlider" min="0.5" max="6" step="0.1" value="1.5" style="flex:1;" oninput="drawRace()">
+                <span id="raceReadout" style="font-family:monospace; font-weight:bold; font-size:0.9rem;"></span>
+            </div>
+            <p style="font-size:0.88rem; margin-top:6px;"><strong>Justificación didáctica:</strong> Primero intuición numérica/gráfica del orden de crecimiento \(\to\) formalización de \(\frac{0}{0}\) y \(\frac{\infty}{\infty}\) \(\to\) reconversión algebraica.</p>
+        </div>
+    </div>
+
+    <!-- Diapositiva 5: Simulador 2 - Zoom local y razón de pendientes (0/0) -->
+    <div class="slide">
+        <div>
+            <span class="badge">2. Propuesta de Enseñanza • Simulador Interactivo 2</span>
+            <h2>¿Por qué funciona \(\frac{0}{0}\)? Zoom en \(\lim_{x \to 0} \frac{\sin(2x)}{x}\)</h2>
+            <p>Acerca \(x \to 0\) con el deslizador. Cerca del origen, ambas curvas se comportan como sus rectas tangentes (\(y \approx 2x\) y \(y = x\)):</p>
+            <canvas id="zeroCanvas" width="850" height="205"></canvas>
+            <div class="slider-bar">
+                <label><strong>Acercar \(x \to 0\):</strong></label>
+                <input type="range" id="zeroSlider" min="-1.5" max="1.5" step="0.02" value="0.8" style="flex:1;" oninput="drawZero()">
+                <span id="zeroReadout" style="font-family:monospace; font-weight:bold; font-size:0.88rem;"></span>
+            </div>
+            <button class="btn" style="margin-top:8px;" onclick="toggleReveal('sol13')">Ver ejemplo algebraico: \(\lim_{x\to\infty}(1+1/x)^x\)</button>
+            <div id="sol13" class="hidden-content">
+                <strong>Reconversión de \(1^\infty\):</strong> Sea \(y = (1 + 1/x)^x \implies \ln y = \frac{\ln(1+1/x)}{1/x}\) (\(\frac{0}{0}\)). Aplicando L’Hôpital: \(\lim_{x\to\infty} \frac{\frac{1}{1+1/x}(-1/x^2)}{-1/x^2} = 1 \implies y \to e^1 = e\).
+            </div>
+        </div>
+    </div>
+
+    <!-- Diapositiva 6: Dificultad Prevista -->
+    <div class="slide">
+        <div>
+            <span class="badge">3. Dificultad Prevista</span>
+            <h2>Errores Conceptuales y Procedimentales Frecuentes</h2>
+            <div class="alert">
+                <strong>Error 1 (Aplicar sin indeterminación):</strong> Calcular \(\lim_{x\to 1} \frac{x^2+1}{x+1}\) derivando arriba y abajo para obtener \(\frac{2(1)}{1} = 2\), cuando por sustitución directa el límite real es \(\frac{2}{2} = 1\).<br><br>
+                <strong>Error 2 (Confundir con Regla del Cociente):</strong> Escribir \(\left(\frac{f}{g}\right)' = \frac{f'g - fg'}{g^2}\) en lugar de \(\frac{f'}{g'}\).
+            </div>
+            <div class="box">
+                <strong>¿Por qué falla y cómo intervenir?</strong> El estudiante automatiza el algoritmo sin verificar hipótesis.<br>
+                <strong>Pregunta de intervención:</strong> <em>"Antes de derivar, ¿qué ocurre si sustituyes directamente \(x=1\)? Si la puerta ya está abierta, ¿por qué usar una llave maestra?"</em>
+            </div>
+        </div>
+    </div>
+
+    <!-- Diapositiva 7: Comprobación del Aprendizaje -->
+    <div class="slide">
+        <div>
+            <span class="badge">4. Comprobación del Aprendizaje</span>
+            <h2>Ticket de Salida (Evaluación Formativa)</h2>
+            <p><strong>Pregunta breve para el estudiante:</strong><br>
+            Un compañero afirma que \(\lim_{x \to 0} \frac{x + \cos(x)}{x + 1} = \lim_{x \to 0} \frac{1 - \sin(x)}{1} = 1\). ¿Es correcto su procedimiento? Justifica y calcula el valor real.</p>
+            <button class="btn" onclick="toggleReveal('eval13')">Ver respuesta esperada e indicadores</button>
+            <div id="eval13" class="hidden-content">
+                <p><strong>Respuesta esperada:</strong> El resultado numérico coincide por azar (\(1\)), pero el <strong>procedimiento es incorrecto</strong> porque al evaluar en \(x=0\) se obtiene \(\frac{0 + 1}{0 + 1} = 1\), que NO es una forma indeterminada. No se cumplen las hipótesis de L’Hôpital.</p>
+                <p><strong>¿Qué observar para decidir si comprendió?</strong>
+                1. Que evalúe el límite por sustitución directa <em>antes</em> de derivar.<br>
+                2. Que rechace el uso de L’Hôpital explicando que falla la condición \(\frac{0}{0}\) o \(\frac{\infty}{\infty}\).</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Diapositiva 8: Guía de Estudio -->
+    <div class="slide">
+        <div>
+            <span class="badge">Guía de Estudio Autónoma</span>
+            <h2>Ruta de Repaso y Recursos Audiovisuales</h2>
+            <div class="grid-2">
+                <div class="box">
+                    <h4>1. Videos de Apoyo</h4>
+                    <a class="video-link" href="https://www.youtube.com/watch?v=exGHZy2kauY&t=14s" target="_blank">▶ Regla de L’Hôpital: Fundamentos y casos 0/0</a><br>
+                    <a class="video-link" href="https://www.youtube.com/watch?v=Me9oHaEIY8M" target="_blank">▶ Formas indeterminadas avanzadas (0·∞, 1^∞)</a>
+                    <h4 style="margin-top:15px;">2. Lectura Recomendada</h4>
+                    <p>Stewart, J. <em>Cálculo de una variable</em>, Sección 4.4 (Formas indeterminadas y la regla de l’Hospital).</p>
+                </div>
+                <div class="box">
+                    <h4>3. Ejercicios de Práctica</h4>
+                    <ol>
+                        <li>\(\lim_{x \to 0} \frac{e^{2x} - 1 - 2x}{x^2}\) <em>(Rta: 2)</em></li>
+                        <li>\(\lim_{x \to \infty} x \sin\left(\frac{\pi}{x}\right)\) <em>(Rta: \(\pi\))</em></li>
+                        <li>\(\lim_{x \to 0^+} x^x\) <em>(Rta: 1)</em></li>
+                        <li>\(\lim_{x \to 1} \left(\frac{1}{\ln x} - \frac{1}{x-1}\right)\) <em>(Rta: \(1/2\))</em></li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="controls">
+    <span id="counter" style="font-weight:bold; color:#475569;">1 / 8</span>
+    <button class="btn" onclick="prevSlide()">⬅️ Anterior</button>
+    <button class="btn" onclick="nextSlide()">Siguiente ➡️</button>
+</div>
+
+<script>
+    let current = 0;
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('counter');
+
+    function showSlide(n) {
+        slides[current].classList.remove('active');
+        current = (n + slides.length) % slides.length;
+        slides[current].classList.add('active');
+        counter.innerText = `${current + 1} / ${slides.length}`;
+        if (current === 3) drawRace();
+        if (current === 4) drawZero();
+    }
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+    function toggleReveal(id) {
+        const el = document.getElementById(id);
+        el.style.display = el.style.display === 'block' ? 'none' : 'block';
+    }
+
+    // Simulador 1: Carrera hacia el infinito
+    function drawRace() {
+        const c = document.getElementById('raceCanvas');
+        if (!c) return;
+        const ctx = c.getContext('2d');
+        const w = c.width, h = c.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 45, padB = 25, padT = 15, padR = 20;
+        const plotW = w - padL - padR, plotH = h - padT - padB;
+        const maxX = 6, maxY = 40;
+
+        // Ejes
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB); ctx.lineTo(w - padR, h - padB); ctx.stroke();
+
+        const toPx = x => padL + (x / maxX) * plotW;
+        const toPy = y => (h - padB) - Math.min(y / maxY, 1.05) * plotH;
+
+        function plotFunc(fn, color, label, lx) {
+            ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            for (let x = 0.1; x <= maxX; x += 0.05) {
+                let y = fn(x);
+                if (y < -2) continue;
+                let px = toPx(x), py = toPy(y);
+                if (x === 0.1) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.fillStyle = color; ctx.font = 'bold 12px sans-serif';
+            ctx.fillText(label, toPx(lx), Math.max(padT + 12, toPy(fn(lx)) - 6));
+        }
+
+        plotFunc(x => Math.log(x), '#10b981', 'ln(x)', 5.2);
+        plotFunc(x => x * x, '#3b82f6', 'x²', 5.3);
+        plotFunc(x => Math.exp(x), '#ef4444', 'eˣ', 3.4);
+
+        const xv = parseFloat(document.getElementById('raceSlider').value);
+        const px = toPx(xv);
+        ctx.strokeStyle = '#64748b'; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, h - padB); ctx.stroke();
+        ctx.setLineDash([]);
+
+        [Math.log(xv), xv*xv, Math.exp(xv)].forEach((yv, i) => {
+            if (yv <= maxY) {
+                ctx.fillStyle = ['#10b981', '#3b82f6', '#ef4444'][i];
+                ctx.beginPath(); ctx.arc(px, toPy(yv), 5, 0, Math.PI*2); ctx.fill();
+            }
+        });
+
+        const ratio = (xv*xv) / Math.exp(xv);
+        document.getElementById('raceReadout').innerText = `x=${xv.toFixed(1)} | x²=${(xv*xv).toFixed(1)} | eˣ=${Math.exp(xv).toFixed(1)} | x²/eˣ = ${ratio.toFixed(4)} → 0`;
+    }
+
+    // Simulador 2: Forma 0/0 en sin(2x)/x
+    function drawZero() {
+        const c = document.getElementById('zeroCanvas');
+        if (!c) return;
+        const ctx = c.getContext('2d');
+        const w = c.width, h = c.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2, cy = h / 2;
+        const scaleX = 240, scaleY = 55;
+
+        // Ejes
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+
+        // g(x) = x (azul)
+        ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let px = 0; px <= w; px++) {
+            let x = (px - cx) / scaleX;
+            let py = cy - x * scaleY;
+            if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // f(x) = sin(2x) (rojo)
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let px = 0; px <= w; px++) {
+            let x = (px - cx) / scaleX;
+            let py = cy - Math.sin(2 * x) * scaleY;
+            if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        let xv = parseFloat(document.getElementById('zeroSlider').value);
+        if (Math.abs(xv) < 0.005) xv = 0.005;
+
+        const px = cx + xv * scaleX;
+        const pyF = cy - Math.sin(2 * xv) * scaleY;
+        const pyG = cy - xv * scaleY;
+
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(px, pyF); ctx.lineTo(px, pyG); ctx.stroke();
+
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(px, pyF, 5, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(px, pyG, 5, 0, Math.PI*2); ctx.fill();
+
+        // Hueco en (0,0)
+        ctx.fillStyle = 'white'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+
+        const cociente = Math.sin(2 * xv) / xv;
+        const razonDeriv = (2 * Math.cos(2 * xv)) / 1;
+        document.getElementById('zeroReadout').innerText = `x=${xv.toFixed(2)} | sin(2x)/x = ${cociente.toFixed(4)} | f'(x)/g'(x) = ${razonDeriv.toFixed(4)} → 2`;
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') nextSlide();
+        if (e.key === 'ArrowLeft') prevSlide();
+    });
+</script>
+</body>
+</html>

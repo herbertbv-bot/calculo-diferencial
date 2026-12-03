@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cálculo Diferencial • Prof. Herbert Bolívar Vásquez</title>
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --surface: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border: #e2e8f0;
+            --s13-primary: #1e3a8a;
+            --s13-accent: #3b82f6;
+            --s13-soft: #eff6ff;
+            --s14-primary: #0f766e;
+            --s14-accent: #14b8a6;
+            --s14-soft: #f0fdfa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Encabezado Hero */
+        header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%);
+            color: white;
+            padding: 4rem 1.5rem 5rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .header-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 0.35rem 1rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        header h1 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.75rem;
+        }
+
+        header p {
+            max-width: 680px;
+            margin: 0 auto 1.5rem;
+            color: #cbd5e1;
+            font-size: 1.1rem;
+        }
+
+        .instructor-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: rgba(15, 23, 42, 0.5);
+            padding: 0.6rem 1.25rem;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        /* Contenedor Principal */
+        main {
+            max-width: 1080px;
+            width: 100%;
+            margin: -2.5rem auto 3rem;
+            padding: 0 1.5rem;
+            flex: 1;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 2rem;
+        }
+
+        /* Tarjetas de Sesiones */
+        .card {
+            background: var(--surface);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.14);
+        }
+
+        .card-banner {
+            padding: 1.5rem 2rem;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .s13 .card-banner { background: linear-gradient(135deg, var(--s13-primary), var(--s13-accent)); }
+        .s14 .card-banner { background: linear-gradient(135deg, var(--s14-primary), var(--s14-accent)); }
+
+        .session-num {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            opacity: 0.9;
+        }
+
+        .math-symbol {
+            font-family: 'Cambria Math', 'Times New Roman', serif;
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.3rem 0.75rem;
+            border-radius: 10px;
+        }
+
+        .card-body {
+            padding: 2rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-body h2 {
+            font-size: 1.45rem;
+            line-height: 1.3;
+            margin-bottom: 0.85rem;
+            color: var(--text-primary);
+        }
+
+        .card-body p {
+            color: var(--text-secondary);
+            font-size: 0.98rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .topics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .tag {
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.3rem 0.7rem;
+            border-radius: 8px;
+        }
+
+        .s13 .tag { background: var(--s13-soft); color: var(--s13-primary); }
+        .s14 .tag { background: var(--s14-soft); color: var(--s14-primary); }
+
+        /* Botones */
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .s13 .btn-primary { background: var(--s13-primary); color: white; }
+        .s13 .btn-primary:hover { background: var(--s13-accent); }
+
+        .s14 .btn-primary { background: var(--s14-primary); color: white; }
+        .s14 .btn-primary:hover { background: var(--s14-accent); }
+
+        .btn-download {
+            background: #f1f5f9;
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-download:hover {
+            background: #e2e8f0;
+        }
+
+        /* Sección de Instrucciones de Uso */
+        .guide-box {
+            margin-top: 2.5rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.75rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+
+        .guide-box h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .guide-box p {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+        }
+
+        .ref-badge {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 0.75rem 1.1rem;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        @media (max-width: 500px) {
+            .actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <span class="header-badge">Recursos Interactivos de Aula</span>
+    <h1>Cálculo Diferencial</h1>
+    <p>Presentaciones interactivas con simuladores dinámicos, análisis conceptual, prevención de errores frecuentes y guías de estudio autónomo.</p>
+    <div class="instructor-pill">
+        <span>👨‍🏫</span>
+        <span><strong>Docente:</strong> Herbert Bolívar Vásquez</span>
+    </div>
+</header>
+
+<main>
+    <div class="grid">
+        <!-- Tarjeta Sesión 13 -->
+        <article class="card s13">
+            <div class="card-banner">
+                <div>
+                    <div class="session-num">Sesión 13 • 8 Diapositivas</div>
+                    <div style="font-size:0.85rem; opacity:0.85;">Aplicaciones de la Derivada</div>
+                </div>
+                <div class="math-symbol">0 / 0</div>
+            </div>
+            <div class="card-body">
+                <div>
+                    <h2>Formas Indeterminadas y Regla de L’Hôpital</h2>
+                    <p>Explora cómo resolver límites indeterminados comparando tasas de cambio instantáneas mediante simuladores de crecimiento y zoom local.</p>
+                    <div class="topics">
+                        <span class="tag">Hipótesis del Teorema</span>
+                        <span class="tag">Simulador ∞/∞ y 0/0</span>
+                        <span class="tag">Potencias 1^∞</span>
+                        <span class="tag">Guía y Videos</span>
+                    </div>
+                </div>
+                <div class="actions">
+                    <a href="sesion13_lhopital.html" class="btn btn-primary">Abrir presentación →</a>
+                    <a href="sesion13_lhopital.html" download="sesion13_lhopital.html" class="btn btn-download" title="Descargar archivo HTML">⬇ HTML</a>
+                </div>
+            </div>
+        </article>
+
+        <!-- Tarjeta Sesión 14 -->
+        <article class="card s14">
+            <div class="card-banner">
+                <div>
+                    <div class="session-num">Sesión 14 • 8 Diapositivas</div>
+                    <div style="font-size:0.85rem; opacity:0.85;">Análisis Geométrico de Funciones</div>
+                </div>
+                <div class="math-symbol">f'(x) = 0</div>
+            </div>
+            <div class="card-body">
+                <div>
+                    <h2>Valores Extremos, Puntos Críticos, Monotonía y Concavidad</h2>
+                    <p>Reconstruye la forma de una curva analizando los signos de la primera y segunda derivada con exploradores gráficos en intervalos cerrados.</p>
+                    <div class="topics">
+                        <span class="tag">Teorema Valor Extremo</span>
+                        <span class="tag">Puntos Críticos</span>
+                        <span class="tag">Simulador f, f' y f''</span>
+                        <span class="tag">Concavidad e Inflexión</span>
+                    </div>
+                </div>
+                <div class="actions">
+                    <a href="sesion14_extremos_concavidad.html" class="btn btn-primary">Abrir presentación →</a>
+                    <a href="sesion14_extremos_concavidad.html" download="sesion14_extremos_concavidad.html" class="btn btn-download" title="Descargar archivo HTML">⬇ HTML</a>
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <div class="guide-box">
+        <div>
+            <h3>💡 ¿Cómo navegar las presentaciones?</h3>
+            <p>Una vez abierta cada sesión, utiliza las flechas del teclado (<strong>⬅️</strong> / <strong>➡️</strong>) o los botones inferiores para avanzar, y mueve los deslizadores en los gráficos para experimentar con las funciones.</p>
+        </div>
+        <div class="ref-badge">
+            <strong>Texto guía:</strong> Cálculo de una variable (James Stewart, Cap. 4)
+        </div>
+    </div>
+</main>
+
+<footer>
+    Material didáctico interactivo • Cálculo Diferencial • Docente Herbert Bolívar Vásquez
+</footer>
+
+</body>
+</html>
